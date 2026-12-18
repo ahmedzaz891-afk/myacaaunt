@@ -1,0 +1,19 @@
+{
+  "name": "Iraqi Strangers",
+  "short_name": "Strangers IQ",
+  "description": "دردشة عشوائية فورية ومجهولة بدون تخزين للرسائل",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1210",
+  "theme_color": "#10B981",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

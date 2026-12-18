@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Iraqi Strangers — دردشة عشوائية مجهولة</title>
+<meta name="description" content="دردشة عشوائية فورية ومجهولة لشخصين بدون تخزين للرسائل، مع مؤشرات كتابة فورية. بدون حساب أو بملف اختياري. للعمر 17 سنة فما فوق.">
+<meta name="theme-color" content="#10B981">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Strangers IQ">
+<meta property="og:title" content="Iraqi Strangers — دردشة عشوائية مجهولة">
+<meta property="og:description" content="تحدث مع شخص عشوائي فوراً بخصوصية تامة وبدون تخزين الرسائل. للعمر 17+.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<style>
+  :root {
+    --green: #10B981;
+    --green-dark: #059669;
+    --bg: #0b1210;
+    --panel: #121c18;
+    --line: #1f2f29;
+    --text: #e8f3ef;
+    --muted: #8aa399;
+    --them: #1b2924;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif; }
+  body { overflow: hidden; }
+  a { color: var(--green); }
+  .screen { display: none; height: 100dvh; flex-direction: column; }
+  .screen.active { display: flex; }
+  button { font-family: inherit; cursor: pointer; border: 0; }
+
+  /* ===== الصفحة الرئيسية ===== */
+  #home { align-items: center; padding: 24px; overflow-y: auto; }
+  #home .card { margin: auto 0; }
+  .card { width: 100%; max-width: 420px; text-align: center; }
+  .logo { width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 22px; display: block; }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  .sub { color: var(--muted); margin: 0 0 20px; line-height: 1.7; font-size: 15px; }
+  .online { display: inline-flex; align-items: center; gap: 8px; background: var(--panel);
+    border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; font-size: 14px; margin-bottom: 20px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex-shrink: 0; }
+  label.field { display: block; text-align: right; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input[type=text] { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 15px; font-family: inherit; outline: none; }
+  input[type=text]:focus { border-color: var(--green); }
+  .avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .av { aspect-ratio: 1; border-radius: 12px; background: var(--panel); border: 2px solid var(--line);
+    font-size: 22px; line-height: 1; padding: 0; }
+  .av.sel { border-color: var(--green); background: #12302a; }
+  .check { display: flex; gap: 10px; align-items: flex-start; text-align: right; margin: 18px 0;
+    font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+  .btn { width: 100%; padding: 15px; border-radius: 14px; background: var(--green); color: #04130d;
+    font-size: 17px; font-weight: 700; transition: .15s; }
+  .btn:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  .btn:not(:disabled):active { transform: scale(.98); background: var(--green-dark); }
+  .fine { font-size: 12px; color: var(--muted); margin-top: 18px; line-height: 1.8; }
+
+  /* ===== الدردشة ===== */
+  #chat { background: var(--bg); }
+  .topbar { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    background: var(--panel); border-bottom: 1px solid var(--line); }
+  .status { flex: 1; font-size: 14px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .status .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status.searching .dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation: pulse 1s infinite; }
+  .status.off .dot { background: var(--muted); box-shadow: none; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .tbtn { padding: 8px 12px; border-radius: 10px; background: var(--line); color: var(--text); font-size: 13px; }
+  .tbtn:disabled { opacity: .4; }
+  .tbtn.danger { color: var(--danger); }
+  .tbtn.next { background: var(--green); color: #04130d; font-weight: 700; }
+
+  #messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 80%; padding: 9px 13px; border-radius: 16px; line-height: 1.55; font-size: 15px;
+    white-space: pre-wrap; word-break: break-word; }
+  .msg.me { align-self: flex-start; background: var(--green); color: #04130d; border-end-start-radius: 4px; }
+  .msg.them { align-self: flex-end; background: var(--them); border-end-end-radius: 4px; }
+  .sys { align-self: center; text-align: center; font-size: 13px; color: var(--muted);
+    background: var(--panel); padding: 6px 12px; border-radius: 999px; max-width: 90%; }
+
+  #typing { height: 22px; padding: 0 16px; font-size: 12px; color: var(--muted); }
+  .composer { display: flex; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--panel); border-top: 1px solid var(--line); }
+  .composer input { flex: 1; }
+  .send { width: 48px; border-radius: 12px; background: var(--green); color: #04130d; font-size: 20px; font-weight: 700; }
+  .send:disabled, .composer input:disabled { opacity: .4; }
+  .send svg { transform: scaleX(-1); }
+</style>
+</head>
+<body>
+
+<!-- الصفحة الرئيسية -->
+<section id="home" class="screen active">
+  <div class="card">
+    <img class="logo" src="/icon.svg" alt="">
+    <h1>Iraqi Strangers</h1>
+    <p class="sub">دردشة عشوائية فورية ومجهولة مع شخص غريب.<br>بدون تخزين للرسائل وبدون حساب.</p>
+    <div class="online"><span class="dot"></span><span><b id="onlineHome">—</b> متصل الآن</span></div>
+
+    <label class="field" for="nick">اسمك المستعار (اختياري)</label>
+    <input type="text" id="nick" placeholder="غريب" maxlength="20" autocomplete="off">
+
+    <label class="field">صورتك الرمزية (اختياري)</label>
+    <div class="avatars" id="avatars"></div>
+
+    <label class="field" for="interests">اهتماماتك (اختياري، افصل بينها بفاصلة)</label>
+    <input type="text" id="interests" placeholder="مثال: كرة قدم، أنمي، موسيقى" maxlength="120" autocomplete="off">
+
+    <label class="check">
+      <input type="checkbox" id="agree">
+      <span>أؤكد أن عمري <b>17 سنة أو أكثر</b>، وأوافق على <a href="/terms" target="_blank" rel="noopener">الشروط والخصوصية</a>.</span>
+    </label>
+    <button class="btn" id="startBtn" disabled>ابدأ الدردشة</button>
+
+    <p class="fine">لا تشارك رقمك أو عنوانك أو صورك أو أي بيانات خاصة مع الغرباء.<br>
+    تستطيع الإبلاغ عن أي شخص بضغطة زر، وتتم معاقبة المخالفين بحظر مؤقت.<br>
+    اسمك وصورتك واهتماماتك تنحفظ على جهازك فقط.</p>
+  </div>
+</section>
+
+<!-- الدردشة -->
+<section id="chat" class="screen">
+  <div class="topbar">
+    <div class="status searching" id="status"><span class="dot"></span><span class="txt" id="statusTxt">جاري البحث...</span></div>
+    <button class="tbtn danger" id="reportBtn" title="إبلاغ" disabled>إبلاغ</button>
+    <button class="tbtn next" id="nextBtn">التالي</button>
+    <button class="tbtn" id="exitBtn">خروج</button>
+  </div>
+  <div id="messages"></div>
+  <div id="typing"></div>
+  <form class="composer" id="form" autocomplete="off">
+    <input type="text" id="input" placeholder="اكتب رسالتك..." maxlength="500" disabled>
+    <button class="send" id="sendBtn" type="submit" disabled aria-label="إرسال">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </form>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const AVATARS = ['😀', '😎', '🦁', '🐯', '🦅', '🐺', '🌴', '☕', '⚽', '🎮', '🎧', '🌙'];
+
+  const home = $('home'), chat = $('chat');
+  const agree = $('agree'), startBtn = $('startBtn'), interestsEl = $('interests');
+  const nickEl = $('nick'), avatarsEl = $('avatars');
+  const messages = $('messages'), input = $('input'), sendBtn = $('sendBtn');
+  const status = $('status'), statusTxt = $('statusTxt'), typingEl = $('typing');
+  const reportBtn = $('reportBtn'), nextBtn = $('nextBtn'), exitBtn = $('exitBtn');
+
+  const socket = io();
+  let inChat = false;
+  let needResearch = false;
+  let partnerName = 'الغريب';
+  let typingTimer = null, iAmTyping = false;
+  let avatar = '';
+
+  // ===== تخزين محلي (يفشل بصمت لو المتصفح يمنعه) =====
+  const store = {
+    get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ===== مساعدات =====
+  function show(screen) {
+    home.classList.toggle('active', screen === 'home');
+    chat.classList.toggle('active', screen === 'chat');
+  }
+  function addMsg(text, cls) {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text; // textContent يمنع حقن HTML
+    messages.appendChild(d);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  function sys(text) { addMsg(text, 'sys'); }
+  function clearChat() { messages.innerHTML = ''; typingEl.textContent = ''; }
+  function setStatus(kind, text) {
+    status.className = 'status ' + kind;
+    statusTxt.textContent = text;
+  }
+  function setChatEnabled(on) {
+    inChat = on;
+    input.disabled = !on;
+    sendBtn.disabled = !on;
+    reportBtn.disabled = !on;
+    if (on) input.focus();
+  }
+  function getInterests() {
+    return interestsEl.value.split(/[,،]/).map((s) => s.trim()).filter(Boolean).slice(0, 5);
+  }
+  function getProfile() {
+    return { name: nickEl.value.trim().slice(0, 20), avatar: avatar };
+  }
+  function stopTyping() {
+    if (iAmTyping) { iAmTyping = false; socket.emit('typing', false); }
+    clearTimeout(typingTimer);
+  }
+
+  // ===== الملف الشخصي المحلي =====
+  AVATARS.forEach((a) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'av';
+    b.textContent = a;
+    b.addEventListener('click', () => {
+      avatar = avatar === a ? '' : a; // الضغط مرة ثانية يلغي الاختيار
+      renderAvatars();
+      store.set('avatar', avatar);
+    });
+    avatarsEl.appendChild(b);
+  });
+  function renderAvatars() {
+    [...avatarsEl.children].forEach((b) => b.classList.toggle('sel', b.textContent === avatar));
+  }
+  avatar = store.get('avatar');
+  nickEl.value = store.get('nick');
+  interestsEl.value = store.get('interests');
+  renderAvatars();
+  nickEl.addEventListener('input', () => store.set('nick', nickEl.value));
+  interestsEl.addEventListener('input', () => store.set('interests', interestsEl.value));
+
+  // ===== بوابة العمر =====
+  if (store.get('ageok') === '1') { agree.checked = true; startBtn.disabled = false; }
+  agree.addEventListener('change', () => {
+    startBtn.disabled = !agree.checked;
+    store.set('ageok', agree.checked ? '1' : '0');
+  });
+
+  // ===== بدء البحث =====
+  function startSearch() {
+    clearChat();
+    setChatEnabled(false);
+    setStatus('searching', 'جاري البحث عن شخص...');
+    sys('جاري البحث عن شخص غريب...');
+    socket.emit('find', { interests: getInterests(), profile: getProfile() });
+  }
+
+  startBtn.addEventListener('click', () => {
+    if (!agree.checked) return;
+    show('chat');
+    startSearch();
+  });
+
+  nextBtn.addEventListener('click', () => { stopTyping(); startSearch(); });
+
+  exitBtn.addEventListener('click', () => {
+    stopTyping();
+    socket.emit('leave');
+    setChatEnabled(false);
+    show('home');
+  });
+
+  reportBtn.addEventListener('click', () => {
+    if (!inChat) return;
+    if (confirm('هل تريد الإبلاغ عن هذا الشخص وإنهاء المحادثة؟')) {
+      stopTyping();
+      socket.emit('report');
+    }
+  });
+
+  // ===== إرسال =====
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || !inChat) return;
+    socket.emit('message', text);
+    addMsg(text, 'msg me');
+    input.value = '';
+    stopTyping();
+  });
+
+  input.addEventListener('input', () => {
+    if (!inChat) return;
+    if (!iAmTyping) { iAmTyping = true; socket.emit('typing', true); }
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(stopTyping, 1500);
+  });
+
+  // ===== أحداث السيرفر =====
+  socket.on('online', (n) => { $('onlineHome').textContent = n; });
+
+  socket.on('searching', () => {
+    setStatus('searching', 'جاري البحث عن شخص...');
+  });
+
+  socket.on('matched', (data) => {
+    clearChat();
+    setChatEnabled(true);
+    const p = (data && data.partner) || {};
+    partnerName = typeof p.name === 'string' && p.name ? p.name : 'الغريب';
+    const pAvatar = typeof p.avatar === 'string' ? p.avatar : '👤';
+    setStatus('', pAvatar + ' ' + partnerName);
+    sys('تم الاتصال بـ ' + partnerName + '! قل مرحبا 👋');
+    if (data && data.common && data.common.length) {
+      sys('اهتمامات مشتركة: ' + data.common.join('، '));
+    }
+  });
+
+  socket.on('message', (text) => {
+    typingEl.textContent = '';
+    addMsg(text, 'msg them');
+  });
+
+  socket.on('typing', (on) => {
+    typingEl.textContent = on ? partnerName + ' يكتب الآن...' : '';
+  });
+
+  socket.on('partner_left', () => {
+    setChatEnabled(false);
+    setStatus('off', 'انتهت المحادثة');
+    typingEl.textContent = '';
+    sys('الشخص الثاني غادر المحادثة. اضغط «التالي» لبدء محادثة جديدة.');
+  });
+
+  socket.on('rate_limited', () => sys('تكتب بسرعة كبيرة، انتظر قليلاً.'));
+
+  socket.on('reported', () => {
+    setChatEnabled(false);
+    setStatus('off', 'تم الإبلاغ');
+    sys('تم إرسال البلاغ، شكراً لك. اضغط «التالي» للمتابعة.');
+  });
+
+  socket.on('banned', () => {
+    setChatEnabled(false);
+    setStatus('off', 'محظور مؤقتاً');
+    sys('تم حظرك مؤقتاً بسبب بلاغات متكررة.');
+    startBtn.disabled = true;
+    startBtn.textContent = 'محظور مؤقتاً';
+    agree.disabled = true;
+  });
+
+  socket.on('too_many', () => {
+    setChatEnabled(false);
+    setStatus('off', 'اتصالات كثيرة');
+    sys('عندك اتصالات كثيرة مفتوحة. سكّر التبويبات الثانية وحدّث الصفحة.');
+    startBtn.disabled = true;
+    startBtn.textContent = 'اتصالات كثيرة، حدّث الصفحة';
+  });
+
+  socket.on('disconnect', () => {
+    if (chat.classList.contains('active')) {
+      setChatEnabled(false);
+      setStatus('off', 'انقطع الاتصال');
+      sys('انقطع الاتصال بالسيرفر. جاري إعادة المحاولة...');
+      needResearch = true;
+    }
+  });
+
+  socket.on('connect', () => {
+    // إذا رجع الاتصال أثناء وجودنا بصفحة الدردشة، نبحث من جديد
+    if (needResearch && chat.classList.contains('active')) {
+      needResearch = false;
+      startSearch();
+    }
+  });
+
+  // تثبيت كتطبيق
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
